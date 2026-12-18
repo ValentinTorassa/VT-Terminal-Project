@@ -1441,6 +1441,7 @@ EOF
 
 cmd_each() {
   local sub="$1" only="$2" root="$3" d name repos="" colw=4 n=0 cmds c line st src cline reason first
+  local physical seen="$NL"
   local dry pass=0 fail=0 skip=0 refused=0 logdir="" t0 secs rc shown width result rows srcw=0
   case "$sub" in
     check | test | build | setup | doctor | which) ;;
@@ -1451,6 +1452,12 @@ cmd_each() {
   root=$(cd "$root" && pwd -P)
   for d in "$root"/*; do
     if ! { [ -d "$d" ] && [ -e "$d/.git" ]; }; then continue; fi
+    # Deduplicate directory aliases, but keep linked worktrees and clones.
+    physical=$(cd -P "$d" && pwd -P) || continue
+    case "$seen" in
+      *"$NL$physical$NL"*) continue ;;
+    esac
+    seen="$seen$physical$NL"
     repos="$repos$d$NL"
     name=${d##*/}
     [ ${#name} -gt "$colw" ] && colw=${#name}
