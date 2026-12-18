@@ -537,6 +537,25 @@ case "$OUT" in
   *) not_ok "each with VT_WORKSPACE" "$OUT" ;;
 esac
 
+# A symlink aliases one checkout. A linked worktree and a clone have their own files.
+copies="$TMP/physical repos"
+original="$copies/one copy"
+mkdir -p "$original"
+git -C "$original" init -q
+printf 'test=true\n' >"$original/.vt"
+track "$original"
+git -C "$original" -c user.name=Test -c user.email=test@example.org commit -qm fixture
+ln -s "$original" "$copies/one symlink"
+git -C "$original" worktree add --quiet --detach "$copies/second tree"
+git clone -q "$original" "$copies/third clone"
+vt -C "$copies" each which test
+expect_out "one copy" "each supports paths containing spaces"
+expect_no_out "one symlink" "each ignores a second name for the same directory"
+expect_out "second tree" "each includes a separate worktree"
+expect_out "third clone" "each includes a separate clone"
+vt -C "$copies" each test
+expect_out "3 pass, 0 fail, 0 skip, 0 refused" "each runs once per physical checkout"
+
 vt -C "$TMP/node-verify" doctor --dry-run
 case "$RC" in
   0 | 1) ok "doctor runs (exit $RC)" ;;
