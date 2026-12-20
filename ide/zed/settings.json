@@ -80,6 +80,13 @@
       "enabled": true,
       "remote": false,
       "settings": {}
+    },
+    "vt_browser": {
+      "command": "/bin/sh",
+      "args": [
+        "-c",
+        "exec \"$HOME/.local/bin/vt-browser-mcp\""
+      ]
     }
   },
 
