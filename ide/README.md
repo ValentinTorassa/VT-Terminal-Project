@@ -63,7 +63,7 @@ cd ~/.dotfiles && ./install.sh   # terminal + IDE
 ./ide/install.sh                 # or only the Zed part
 ```
 
-`ide/install.sh` symlinks `~/.config/zed/settings.json` and `keymap.json` to `ide/zed/` (a real file already there is backed up as `<name>.backup.<timestamp>`) and the `vt-*` scripts into `~/.local/bin`.
+`ide/install.sh` symlinks `~/.config/zed/settings.json` and `keymap.json` to `ide/zed/` (a file or link already there is renamed to `<name>.backup.<timestamp>`) and the `vt-*` scripts into `~/.local/bin`.
 
 ## Requirements
 macOS or Linux · Zed v0.200+ · [Claude Code CLI](https://claude.ai/claude-code) · `git` · Node.js 18+ (`npx`, for the MCP servers) · [`uv`](https://docs.astral.sh/uv/) (for Serena) · `delta` (optional, nicer `vt-diff` preview)

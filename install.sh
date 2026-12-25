@@ -23,10 +23,6 @@ case "$OS" in
 esac
 
 echo ""
-echo "[*] Running symlink setup..."
-bash "$DOTFILES_DIR/scripts/symlink.sh"
-
-echo ""
 echo "[*] Installing zsh plugins if missing..."
 
 ZSH_CUSTOM="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}"
@@ -58,15 +54,10 @@ else
   echo "  -> catppuccin-mocha already installed"
 fi
 
+# After every download, so that one that fails leaves your files as they were
 echo ""
-echo "[*] Installing terminal commands..."
-mkdir -p "$HOME/.local/bin"
-ln -sf "$DOTFILES_DIR/scripts/vt-term" "$HOME/.local/bin/vt-term"
-ln -sf "$DOTFILES_DIR/scripts/claude-resume" "$HOME/.local/bin/claude-resume"
-ln -sf "$DOTFILES_DIR/scripts/vt" "$HOME/.local/bin/vt"
-echo "  -> ~/.local/bin/vt-term"
-echo "  -> ~/.local/bin/claude-resume"
-echo "  -> ~/.local/bin/vt"
+echo "[*] Running symlink setup..."
+bash "$DOTFILES_DIR/scripts/symlink.sh"
 
 echo ""
 echo "[*] Setting up VT IDE (Zed config + vt-diff/vt-review/vt-conflict)..."

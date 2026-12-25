@@ -13,6 +13,9 @@ BOLD='\033[1m'
 RESET='\033[0m'
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+DOTFILES_DIR="$(dirname "$SCRIPT_DIR")"
+# shellcheck source=scripts/home-files.sh
+source "$DOTFILES_DIR/scripts/home-files.sh"
 # Zed honors XDG_CONFIG_HOME on Linux; on macOS it always uses ~/.config/zed.
 if [[ "$(uname)" == "Linux" && -n "${XDG_CONFIG_HOME:-}" ]]; then
   ZED_CONFIG_DIR="$XDG_CONFIG_HOME/zed"
@@ -30,23 +33,9 @@ success() { echo -e "${GREEN}[done]${RESET} $1"; }
 warn()    { echo -e "${YELLOW}[warn]${RESET} $1"; }
 fail()    { echo -e "${RED}[fail]${RESET} $1"; exit 1; }
 
-backup_file() {
-  local file="$1"
-  if [[ -f "$file" && ! -L "$file" ]]; then
-    local backup
-    backup="${file}.backup.$(date +%Y%m%d%H%M%S)"
-    cp "$file" "$backup"
-    info "Backed up existing $(basename "$file") → $(basename "$backup")"
-  fi
-}
-
-symlink() {
-  local src="$1"
-  local dst="$2"
-  backup_file "$dst"
-  ln -sf "$src" "$dst"
-  success "Linked $(basename "$src") → $dst"
-}
+trap '[[ $? -eq 0 ]] || warn "Stopped before the end. Only the links listed above (->) were made."' EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 # ── Check platform ───────────────────────────────────────────
 
@@ -126,16 +115,15 @@ fi
 
 echo -e "\n${BOLD}Setting up Zed configuration...${RESET}\n"
 
-mkdir -p "$ZED_CONFIG_DIR"
+# Both folders before the first change
+mkdir -p "$ZED_CONFIG_DIR" "$BIN_DIR"
 
-symlink "$SCRIPT_DIR/zed/settings.json" "$ZED_CONFIG_DIR/settings.json"
-symlink "$SCRIPT_DIR/zed/keymap.json"   "$ZED_CONFIG_DIR/keymap.json"
+backup_and_link "$SCRIPT_DIR/zed/settings.json" "$ZED_CONFIG_DIR/settings.json"
+backup_and_link "$SCRIPT_DIR/zed/keymap.json"   "$ZED_CONFIG_DIR/keymap.json"
 
 # ── Install VT scripts to PATH ──────────────────────────────
 
 echo -e "\n${BOLD}Installing VT workflow scripts...${RESET}\n"
-
-mkdir -p "$BIN_DIR"
 
 # Remove stale vt-* symlinks pointing to scripts no longer in this repo.
 for link in "$BIN_DIR"/vt-*; do
@@ -149,7 +137,7 @@ done
 
 for script in "$SCRIPT_DIR"/scripts/vt-*; do
   script_name="$(basename "$script")"
-  symlink "$script" "$BIN_DIR/$script_name"
+  backup_and_link "$script" "$BIN_DIR/$script_name"
 done
 
 # Ensure ~/.local/bin is in PATH
