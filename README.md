@@ -33,7 +33,7 @@ The Zed setup that used to be [VT-IDE-Project](https://github.com/ValentinTorass
 One line, pinned to the latest release (read [`bootstrap.sh`](./bootstrap.sh) first: it is short):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ValentinTorassa/VT-Terminal-Project/v1.1.0/bootstrap.sh | bash
+curl -fsSL https://raw.githubusercontent.com/ValentinTorassa/VT-Terminal-Project/v1.1.1/bootstrap.sh | bash
 ```
 
 It clones the repository into `~/.dotfiles` (or updates the clone that's already there) and runs
@@ -50,6 +50,20 @@ What changed in each version: [CHANGELOG.md](./CHANGELOG.md) and
 [Releases](https://github.com/ValentinTorassa/VT-Terminal-Project/releases).
 
 `install.sh` also runs `ide/install.sh`, which links `~/.config/zed/settings.json` and `keymap.json` to `ide/zed/` and the `vt-*` IDE scripts into `~/.local/bin`. Run `ide/install.sh` alone to redo just the Zed part. Details: [`ide/README.md`](./ide/README.md).
+
+### Files you already have
+
+`install.sh` deletes nothing of yours. It links `~/.zshrc`, `~/.p10k.zsh`, the Ghostty and Zed configs and
+its commands in `~/.local/bin`; what you have there, a file or a link, is first renamed to
+`<name>.backup.<timestamp>`. What you want to keep from your old `~/.zshrc` goes in `~/.zshrc.local`,
+which the new one loads.
+
+Your git settings win over the project's, which are included at the top of `~/.config/git/config`: git
+reads that file before `~/.gitconfig` and keeps the last value.
+
+`bash scripts/uninstall.sh` takes out the links and the include, and puts the newest backup of each file
+back. Packages, fonts and Oh My Zsh stay. Tests: `bash tests/install-test.sh` (throwaway homes in a temp
+dir, nothing is installed).
 
 ## Keybindings
 

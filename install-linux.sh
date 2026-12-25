@@ -67,7 +67,7 @@ install_pkg git curl wget jq unzip zsh || true
 # ---------- Oh My Zsh ----------
 if [[ ! -d "$HOME/.oh-my-zsh" ]]; then
   echo "[*] Installing Oh My Zsh..."
-  sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended || true
+  sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended --keep-zshrc || true
 fi
 
 # ---------- Modern CLI tools ----------
@@ -91,9 +91,10 @@ case "$PM" in
     done
 
     # bat is 'batcat' on Debian, create symlink
-    if command -v batcat &>/dev/null && ! command -v bat &>/dev/null; then
+    if command -v batcat &>/dev/null && ! command -v bat &>/dev/null &&
+      [[ ! -e "$HOME/.local/bin/bat" && ! -L "$HOME/.local/bin/bat" ]]; then
       mkdir -p "$HOME/.local/bin"
-      ln -sf "$(which batcat)" "$HOME/.local/bin/bat"
+      ln -s "$(which batcat)" "$HOME/.local/bin/bat"
       echo "  -> Created bat symlink for batcat"
     fi
     ;;
