@@ -3,7 +3,7 @@
 Releases follow [Semantic Versioning](https://semver.org). Each release is a git tag; its notes are
 the section below with the same version.
 
-## [1.1.1] - 2026-12-24
+## [1.1.1] - 2026-12-25
 
 ### Install
 - Your git settings win over the project's, which are now included at the top of `~/.config/git/config`:
