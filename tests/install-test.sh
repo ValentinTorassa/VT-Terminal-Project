@@ -16,7 +16,9 @@ if [ -z "$GIT" ]; then
   exit 2
 fi
 
-TMP="$(mktemp -d "${TMPDIR:-/tmp}/vt-install-test.XXXXXX")" || exit 2
+# macOS ends TMPDIR in a slash; the scripts under test print their paths without a double one
+TMP="${TMPDIR:-/tmp}"
+TMP="$(mktemp -d "${TMP%/}/vt-install-test.XXXXXX")" || exit 2
 trap 'command rm -rf "$TMP"' EXIT
 
 PASS=0
