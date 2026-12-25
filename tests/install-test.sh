@@ -605,6 +605,8 @@ done
 start download-fails
 echo "my zshrc" | own "$H/.zshrc"
 echo "my ghostty" | own "$GHOSTTY"
+# With a bat command there is no link to add: a Debian that has the real batcat would get one here.
+printf '#!/bin/sh\nexit 0\n' | stub "$BIN" bat
 before="$(snapshot)"
 stub "$BIN" git <<EOF
 #!/bin/sh
