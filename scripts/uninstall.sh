@@ -4,7 +4,7 @@
 set -euo pipefail
 
 DOTFILES_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-# shellcheck source=scripts/home-files.sh
+# shellcheck source=scripts/home-files.sh disable=SC1091
 source "$DOTFILES_DIR/scripts/home-files.sh"
 
 trap '[[ $? -eq 0 ]] || echo "[!] Stopped before the end. Only what is listed above was done." >&2' EXIT
