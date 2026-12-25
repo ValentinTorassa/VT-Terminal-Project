@@ -3,6 +3,53 @@
 Releases follow [Semantic Versioning](https://semver.org). Each release is a git tag; its notes are
 the section below with the same version.
 
+## [1.1.1] - 2026-12-24
+
+### Install
+- Your git settings win over the project's, which are now included at the top of `~/.config/git/config`:
+  git reads that file before `~/.gitconfig`, which stays as it is. The installer used to set
+  `include.path` in `~/.gitconfig`: that replaced an include of yours, stopped halfway if there were two,
+  and won over your own `core.editor` or `pull.rebase`.
+- With no git settings yet, `git config --global` no longer writes into the clone, and running the
+  installer twice no longer leaves git failing with "exceeded maximum include depth".
+- Whatever is in the way of a link is renamed to `<name>.backup.<timestamp>`: an earlier backup is never
+  overwritten and a link stays a link. This now covers the commands in `~/.local/bin` too, and a
+  `~/.zshrc` that Oh My Zsh's installer would have moved first.
+- Downloads come first, and everything is checked before the first change to your files. If something
+  still fails, the installer says what was done and what was not. A second run changes nothing.
+- `scripts/uninstall.sh` only takes out this project's links and include, now with the commands and the
+  Zed files, and puts the newest backup of each file back.
+- `.zshrc` no longer exports `GIT_PAGER`, so a `core.pager` of yours works. The default is still delta,
+  from `git/.gitconfig`.
+
+### If you installed 1.1.0 or earlier
+- Running the installer again moves its include out of `~/.gitconfig` and keeps a copy of that file. Values
+  of yours that it was overriding apply again.
+- An `[include]` of yours that the installer replaced in `~/.gitconfig` cannot be recovered.
+  `git config --global --get-all include.path` lists the ones you have: if a file of yours is missing (a
+  work identity, a signing key), add it with `git config --global --add include.path <your file>`.
+- If you had no `~/.gitconfig` then, it is a link to `git/.gitconfig` in the clone, and
+  `git config --global` saved your settings there: `git -C ~/.dotfiles diff git/.gitconfig` shows them.
+  To keep them in a file of your own and leave the clone clean for the update:
+  `cp ~/.gitconfig ~/.gitconfig.mine && mv -f ~/.gitconfig.mine ~/.gitconfig && git -C ~/.dotfiles checkout git/.gitconfig`
+- If every git command fails with "exceeded maximum include depth", first delete the `[include]` lines at
+  the end of `git/.gitconfig` in the clone.
+- If the installer also installed Oh My Zsh, your own zsh settings are in `~/.zshrc.pre-oh-my-zsh`:
+  `~/.zshrc.backup` is Oh My Zsh's template.
+
+### `vt`: one command vocabulary
+- `vt each` visits a checkout once when the workspace also has a symlink to it. Clones and linked
+  worktrees still count on their own.
+
+### Zed IDE (`ide/`)
+- `vt-conflict` picks the file itself only when there is a single one, refuses an empty answer or one that
+  still has conflict markers, and keeps the original as `<file>.vt-bak`.
+- `vt-diff` takes file names with spaces.
+- The installer checks for what the setup really uses (Node.js and uv, no longer gh and jq) and follows
+  `XDG_CONFIG_HOME` on Linux.
+- Edit predictions use Zed's current settings keys, and `~/.local/bin/vt-browser-mcp` is registered as a
+  local MCP server.
+
 ## [1.1.0] - 2026-11-10
 
 ### Terminal and shell
@@ -76,5 +123,6 @@ First tagged release: six months of the setup in daily use on macOS and Linux.
   macOS's Bash 3.2, CodeQL, actions pinned by SHA, Ubuntu image pinned to 24.04.
 - GPL-3.0 license.
 
+[1.1.1]: https://github.com/ValentinTorassa/VT-Terminal-Project/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/ValentinTorassa/VT-Terminal-Project/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/ValentinTorassa/VT-Terminal-Project/releases/tag/v1.0.0
